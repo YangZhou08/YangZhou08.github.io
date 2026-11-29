@@ -123,7 +123,7 @@
           <h2 id="publications-heading">Publications</h2>
           <p><strong>*</strong> denotes equal contribution.</p>
         </div>
-        <div class="publication-tools" aria-label="Publication display options">
+        <div class="publication-tools" role="group" aria-label="Filter publications by topic">
           <button class="is-active" type="button" data-topic-filter="all">all</button>
           <span>/</span>
           <button type="button" data-topic-filter="AI Agents">AI Agents</button>
@@ -363,15 +363,17 @@
       const renderPublications = (topic) => {
         originalOrder.forEach((paper) => publicationList.appendChild(paper));
         papers.forEach((paper) => { paper.hidden = topic !== 'all' && paper.dataset.topic !== topic; });
-        viewButtons.forEach((button) => button.classList.toggle('is-active', button.dataset.topicFilter === topic));
+        viewButtons.forEach((button) => {
+          const selected = button.dataset.topicFilter === topic;
+          button.classList.toggle('is-active', selected);
+          button.setAttribute('aria-pressed', selected);
+        });
       };
       viewButtons.forEach((button) => button.addEventListener('click', () => renderPublications(button.dataset.topicFilter)));
       renderPublications('all');
 
       const reveals = document.querySelectorAll('.reveal');
-      if (reducedMotion || !('IntersectionObserver' in window)) {
-        reveals.forEach((item) => item.classList.add('is-visible'));
-      } else {
+      if (!reducedMotion && 'IntersectionObserver' in window) {
         const revealObserver = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting) {
@@ -379,21 +381,33 @@
               revealObserver.unobserve(entry.target);
             }
           });
-        }, { threshold: 0.12 });
+        });
         reveals.forEach((item) => revealObserver.observe(item));
       }
 
-      const sections = document.querySelectorAll('#about, section[id]');
-      const navLinks = document.querySelectorAll('.nav-links a');
-      if ('IntersectionObserver' in window) {
-        const sectionObserver = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            navLinks.forEach((link) => link.classList.toggle('is-active', link.getAttribute('href') === `#${entry.target.id}`));
-          });
-        }, { rootMargin: '-25% 0px -65% 0px' });
-        sections.forEach((section) => sectionObserver.observe(section));
+      const nav = document.querySelector('.site-nav');
+      const navLinks = Array.from(nav.querySelectorAll('.nav-links a'));
+      const sections = Array.from(document.querySelectorAll('#about, #honors, #news, section[id]'));
+      const updateNavigation = () => {
+        const nearTop = nav.offsetHeight + 24;
+        const reached = sections.filter(section => section.getBoundingClientRect().top <= nearTop);
+        const active = reached[reached.length - 1]?.id;
+        navLinks.forEach(link => {
+          const selected = link.hash === '#' + active;
+          link.classList.toggle('is-active', selected);
+          if (selected) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      };
+      window.addEventListener('scroll', updateNavigation, { passive: true });
+      window.addEventListener('hashchange', updateNavigation);
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(() => {
+          document.documentElement.style.setProperty('--nav-height', nav.offsetHeight + 'px');
+          updateNavigation();
+        }).observe(nav);
       }
+      updateNavigation();
     </script>
   </body>
 </html>

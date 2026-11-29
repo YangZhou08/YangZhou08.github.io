@@ -2,7 +2,6 @@
 <html lang="en">
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="images/namename.png" type="image/png">
     <title>Yang Zhou</title>
 
@@ -30,6 +29,15 @@
         }
         .news-item p {
             margin: 5px 0;
+        }
+        @media (max-width: 700px) {
+            body { padding: 0 16px; font-size: 1rem; overflow-wrap: anywhere; }
+            table, tbody, tr, td { display: block; }
+            td { width: 100% !important; max-width: none !important; }
+            td td { padding: 12px 0 !important; }
+            img { max-width: 100%; height: auto; }
+            .hoverZoomLink { display: block; max-width: 180px !important; margin: auto; }
+            .news-container { max-height: none; }
         }
     </style>
   </head>
